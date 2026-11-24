@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select and boot the simulator
+        run: |
+          xcodebuild -version
+          udid=$(./scripts/simulator.sh)
+          xcrun simctl bootstatus "$udid" -b
+          echo "DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
+      - name: Test
+        run: xcodebuild test -scheme yEvents -destination "$DESTINATION"
+      - name: Test with Thread Sanitizer
+        run: xcodebuild test -scheme yEvents -destination "$DESTINATION" -enableThreadSanitizer YES -test-iterations 5
+      - name: Build in Swift 6 mode
+        run: xcodebuild build -scheme yEvents -destination "$DESTINATION" -derivedDataPath build/swift6 SWIFT_VERSION=6
+      - name: Build the demo
+        run: xcodebuild build -project Examples/Demo/Demo.xcodeproj -scheme Demo -destination "$DESTINATION" -derivedDataPath build/demo
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v7
+      - name: Scan for secrets
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLo "/tmp/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "$GITLEAKS_SHA256  /tmp/$archive" | sha256sum -c
+          tar -xzf "/tmp/$archive" -C /tmp gitleaks
+          /tmp/gitleaks dir . --redact --verbose

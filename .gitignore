@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+build/
+DerivedData/
+*.xcodeproj
+!Examples/**/*.xcodeproj
+*.xcodeproj/project.xcworkspace/
+*.xcworkspace
+*.xcresult
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Signing / secrets
+.env
+*.p8
+*.p12
+*.mobileprovision
