@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Planned as 3.0.0. See [MIGRATION.md](MIGRATION.md).
+## [3.0.0] - 2026-11-24
+
+First open-source release. To upgrade from 2.x, see [MIGRATION.md](MIGRATION.md).
 
 ### Added
 - `HTTPEventSender` and `EventsManager.useHTTPSender`.
